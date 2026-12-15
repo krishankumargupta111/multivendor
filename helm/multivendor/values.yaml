@@ -1,0 +1,22 @@
+backend:
+  replicaCount: 1
+  image:
+    repository: krishankumargupta/multivendor-backendd
+    tag: v1
+    pullPolicy: Always
+  port: 5000
+  service:
+    type: ClusterIP
+    port: 5000
+
+frontend:
+  replicaCount: 1
+  image:
+    repository: krishankumargupta/multivendor-frontendd
+    tag: v1
+    pullPolicy: Always
+  port: 5173
+  service:
+    type: NodePort
+    port: 5173
+    nodePort: 30080
