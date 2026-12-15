@@ -41,7 +41,7 @@ def call(Map config = [:]) {
             if git diff --staged --quiet; then
                 echo "No changes in ${manifestFile} for tag ${imageTag}"
             else
-                git commit -m "CD: update frontend & backend images to ${imageTag}"
+                git commit -m "CD: update frontend & backend images to ${imageTag} [skip ci]"
                 git push "https://\${GIT_USER}:\${GIT_TOKEN}@${cleanRepoPath}" "HEAD:${branch}"
             fi
         """
