@@ -11,26 +11,24 @@ def call(Map config = [:]) {
     }
 
     withCredentials([usernamePassword(credentialsId: credentialsId, usernameVariable: 'GIT_USER', passwordVariable: 'GIT_PASS')]) {
-        sh '''
-        set -euo pipefail
-
+        sh """
+        set -e
         git config user.name "jenkins-cd-bot"
         git config user.email "jenkins-cd-bot@users.noreply.github.com"
 
-        git fetch origin "$BRANCH"
-        git checkout -B "$BRANCH" "origin/$BRANCH"
+        git fetch origin ${branch}
+        git checkout -B ${branch} origin/${branch}
 
-        sed -i "/^[[:space:]]*repository:[[:space:]]*${IMAGE_REPO//\//\\/}[[:space:]]*\$/!b;n;s/\\(^[[:space:]]*tag:[[:space:]]*\\).*/\\1${IMAGE_TAG}/" "$MANIFEST_FILE"
+        sed -i '/repository: ${imageRepo}/!b;n;s/tag:.*/tag: ${imageTag}/' "${manifestFile}"
 
-        git add "$MANIFEST_FILE"
+        git add "${manifestFile}"
         if git diff --staged --quiet; then
-            echo "No changes in $MANIFEST_FILE for tag $IMAGE_TAG"
+            echo "No changes in ${manifestFile} for tag ${imageTag}"
         else
-            echo "Updated $IMAGE_REPO tag to $IMAGE_TAG in $MANIFEST_FILE"
-            git commit -m "Update ${IMAGE_REPO} tag to ${IMAGE_TAG} [skip ci]"
-            AUTH_URL=$(echo "$REPO_URL" | sed -E "s#https://#https://${GIT_USER}:${GIT_PASS}@#")
-            git push "$AUTH_URL" "$BRANCH"
+            echo "Updated ${imageRepo} tag to ${imageTag} in ${manifestFile}"
+            git commit -m "Update ${imageRepo} tag to ${imageTag} [skip ci]"
+            git push "https://${GIT_USER}:${GIT_PASS}@github.com/krishankumargupta111/multivendor.git" "${branch}"
         fi
-        '''
+        """
     }
 }
