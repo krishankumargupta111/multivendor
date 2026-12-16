@@ -11,24 +11,24 @@ def call(Map config = [:]) {
     }
 
     withCredentials([usernamePassword(credentialsId: credentialsId, usernameVariable: 'GIT_USER', passwordVariable: 'GIT_PASS')]) {
-        sh """
+        sh '''
         set -e
         git config user.name "jenkins-cd-bot"
-        git config user.email "jenkins-cd-bot@users.noreply.github.com"
+        git config user.email "jenkins-cd@example.com"
 
-        git fetch origin ${branch}
-        git checkout -B ${branch} origin/${branch}
+        git fetch origin "$BRANCH"
+        git checkout -B "$BRANCH" "origin/$BRANCH"
 
-        sed -i '/repository: ${imageRepo}/!b;n;s/tag:.*/tag: ${imageTag}/' "${manifestFile}"
+        sed -i "\\#repository: ${IMAGE_REPO}# !b;n;s|tag:.*|tag: ${IMAGE_TAG}|" "$MANIFEST_FILE"
 
-        git add "${manifestFile}"
+        git add "$MANIFEST_FILE"
         if git diff --staged --quiet; then
-            echo "No changes in ${manifestFile} for tag ${imageTag}"
+            echo "No changes in $MANIFEST_FILE for tag $IMAGE_TAG"
         else
-            echo "Updated ${imageRepo} tag to ${imageTag} in ${manifestFile}"
-            git commit -m "Update ${imageRepo} tag to ${imageTag} [skip ci]"
-            git push "https://${GIT_USER}:${GIT_PASS}@github.com/krishankumargupta111/multivendor.git" "${branch}"
+            echo "Updated $IMAGE_REPO tag to $IMAGE_TAG in $MANIFEST_FILE"
+            git commit -m "Update ${IMAGE_REPO} tag to ${IMAGE_TAG} [skip ci]"
+            git push "https://${GIT_USER}:${GIT_PASS}@github.com/krishankumargupta111/multivendor.git" "$BRANCH"
         fi
-        """
+        '''
     }
 }
